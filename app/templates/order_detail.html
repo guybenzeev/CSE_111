@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "macros.html" as ui with context %}
+{% block title %}Order #{{ order.order_id }}{% endblock %}
+{% block content %}
+<dl>
+  <dt>Status</dt><dd>{{ ui.badge(order.status) }}</dd>
+  <dt>Customer</dt><dd>{{ order.customer_name }}</dd>
+  <dt>Ship to</dt><dd>{{ order.shipping_address }}</dd>
+  <dt>Warehouse</dt><dd>{{ order.warehouse_name }}</dd>
+  <dt>Placed</dt><dd>{{ order.order_date[:16] }}</dd>
+</dl>
+<div class="table"><table>
+  <thead><tr><th>SKU</th><th>Product</th><th class="num">Quantity</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for l in lines %}<tr><td>{{ l.sku }}</td><td>{{ l.product_name }}</td><td class="num">{{ l.quantity }}</td><td class="num">{{ l.unit_price|money }}</td><td class="num">{{ l.line_total|money }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><th colspan="4">Order total</th><th class="num">{{ order.order_total|money }}</th></tr></tfoot>
+</table></div>
+<form class="actions" method="post" action="{{ url_for('order_status', order_id=order.order_id) }}">
+  {% if order.status == 'PENDING' %}
+  {% if not g.customer %}<button name="status" value="SHIPPED">Mark as shipped</button>{% endif %}
+  <button class="danger" name="status" value="CANCELLED" onclick="return confirm('Cancel this order and return its stock?')">Cancel order</button>
+  {% elif order.status == 'SHIPPED' and not g.customer %}
+  <button name="status" value="DELIVERED">Mark as delivered</button>
+  {% endif %}
+</form>
+{% endblock %}

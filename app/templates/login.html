@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="login">
+  <form method="post">
+    <h2>Customer</h2>
+    <p>Place orders and see your order history.</p>
+    <label>Account
+      <select name="customer_id" required>
+        <option value="">Choose a customer</option>
+        {% for c in customers %}<option value="{{ c.customer_id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button name="role" value="customer">Log in as customer</button>
+  </form>
+  <form method="post">
+    <h2>Warehouse manager</h2>
+    <p>Ship orders, track stock, receive deliveries, and manage the catalog.</p>
+    <button name="role" value="manager">Log in as manager</button>
+  </form>
+</div>
+{% endblock %}

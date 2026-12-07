@@ -1,0 +1,41 @@
+{# Reusable filter dropdowns and status labels. #}
+{% macro warehouse_filter(warehouses) %}
+<label>Warehouse
+  <select name="warehouse_id">
+    <option value="">All warehouses</option>
+    {% for w in warehouses %}<option value="{{ w.warehouse_id }}" {{ 'selected' if request.args.get('warehouse_id') == w.warehouse_id|string }}>{{ w.city }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro category_filter(categories) %}
+<label>Category
+  <select name="category_id">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if request.args.get('category_id') == c.category_id|string }}>{{ c.name }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro status_filter(statuses) %}
+<label>Status
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if request.args.get('status') == s }}>{{ s|capitalize }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro badge(status) %}<span class="badge {{ status|lower }}">{{ status|capitalize }}</span>{% endmacro %}
+
+{% macro order_table(rows) %}
+<div class="table"><table>
+  <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Warehouse</th><th>Status</th><th class="num">Items</th><th class="num">Total</th></tr></thead>
+  <tbody>
+  {% for o in rows %}
+  <tr><td><a href="{{ url_for('order_detail', order_id=o.order_id) }}">#{{ o.order_id }}</a></td><td class="date">{{ o.order_date[:10] }}</td><td>{{ o.customer_name }}</td><td>{{ o.warehouse_city }}</td><td>{{ badge(o.status) }}</td><td class="num">{{ o.line_count }}</td><td class="num">{{ o.order_total|money }}</td></tr>
+  {% else %}<tr><td colspan="7">No orders match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "macros.html" as ui with context %}
+{% block title %}{{ 'My orders' if g.customer else 'Orders' }}{% endblock %}
+{% block content %}
+<form class="filters">
+  {% if not g.customer %}
+  <label>Customer
+    <select name="customer_id">
+      <option value="">All customers</option>
+      {% for c in customers %}<option value="{{ c.customer_id }}" {{ 'selected' if request.args.get('customer_id') == c.customer_id|string }}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {{ ui.warehouse_filter(warehouses) }}
+  {% endif %}
+  {{ ui.status_filter(statuses) }}<button>Filter</button></form>
+{{ ui.order_table(rows) }}
+{% endblock %}
