@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Record a delivery{% endblock %}
+{% block content %}
+{# Choosing a supplier reloads the page with the products it sells. #}
+<form class="filters" action="{{ url_for('new_delivery') }}">
+  <label>Supplier
+    <select name="supplier_id" onchange="this.form.submit()">
+      <option value="">Choose a supplier</option>
+      {% for s in suppliers %}<option value="{{ s.supplier_id }}" {{ 'selected' if s.supplier_id == supplier_id }}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button>Choose</button></noscript>
+</form>
+{% if products %}
+<form method="post" action="{{ url_for('new_delivery') }}">
+  <input type="hidden" name="supplier_id" value="{{ supplier_id }}">
+  <div class="filters">
+    <label>Deliver to
+      <select name="warehouse_id">{% for w in warehouses %}<option value="{{ w.warehouse_id }}" {{ 'selected' if request.form.get('warehouse_id') == w.warehouse_id|string }}>{{ w.city }}</option>{% endfor %}</select>
+    </label>
+    <label>Delivery date <input type="date" name="delivery_date" required value="{{ request.form.get('delivery_date', today) }}"></label>
+  </div>
+  <div class="table"><table>
+    <thead><tr><th>SKU</th><th>Product</th><th class="num">Cost</th><th class="num">Lead time</th><th class="num">Quantity</th></tr></thead>
+    <tbody>{% for p in products %}
+    <tr><td>{{ p.sku }}</td><td>{{ p.name }}</td><td class="num">{{ p.unit_cost|money }}</td><td class="num">{{ p.lead_time_days }} days</td>
+      <td class="num"><input class="qty" type="number" min="0" name="qty_{{ p.product_id }}" value="{{ request.form.get('qty_%d' % p.product_id, '') }}" aria-label="Quantity of {{ p.name }}"></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <div class="actions"><button>Schedule delivery</button></div>
+</form>
+{% elif supplier_id %}<p>This supplier has no products yet. Add it as a supplier on a product's page first.</p>
+{% endif %}
+{% endblock %}

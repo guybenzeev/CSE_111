@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<form class="filters" method="post" action="{{ url_for('add_customer') }}">
+  <label>Name <input name="name" maxlength="100" required></label>
+  <label>Email <input type="email" name="email" maxlength="100" required></label>
+  <label>Phone <input name="phone" maxlength="20"></label>
+  <label>Address <input name="address" maxlength="150" required></label>
+  <button>Add customer</button>
+</form>
+<div class="table"><table>
+  <thead><tr><th>Customer</th><th>Contact</th><th>Address</th><th class="num">Orders</th><th class="num">Total spent</th><th></th></tr></thead>
+  <tbody>{% for c in rows %}
+  <tr><td>{{ c.name }}</td><td>{{ c.email }}<small>{{ c.phone or '' }}</small></td><td>{{ c.address }}</td><td class="num"><a href="{{ url_for('orders', customer_id=c.customer_id) }}" aria-label="{{ c.order_count }} orders from {{ c.name }}">{{ c.order_count }}</a></td><td class="num">{{ c.total_spent|money }}</td>
+    <td><form method="post" action="{{ url_for('delete_customer', customer_id=c.customer_id) }}" onsubmit="return confirm('Delete this customer?')"><button class="danger" aria-label="Delete {{ c.name }}">Delete</button></form></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}New order{% endblock %}
+{% block content %}
+<form method="post" id="order">
+  <div class="filters">
+    <label class="wide">Shipping address <input name="shipping_address" maxlength="150" value="{{ request.form.get('shipping_address', '') }}" placeholder="Leave blank to use {{ g.customer.address }}"></label>
+  </div>
+  <div class="filters">
+    <label>Find a product <input type="search" id="search"></label>
+    <label>Category
+      <select id="category">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c.category_id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="table"><table>
+    <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Available</th><th class="num">Quantity</th></tr></thead>
+    <tbody>{% for p in products %}
+    <tr data-category="{{ p.category_id }}"><td>{{ p.name }}<small>{{ p.description or '' }}</small></td><td>{{ p.category_name }}</td><td class="num">{{ p.unit_price|money }}</td><td class="num">{{ p.available }}</td>
+      <td class="num"><input class="qty" type="number" min="0" name="qty_{{ p.product_id }}" data-price="{{ p.unit_price }}" value="{{ request.form.get('qty_%d' % p.product_id, '') }}" aria-label="Quantity of {{ p.name }}"></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <div class="actions sticky"><span>Total <strong id="total">$0.00</strong></span><button>Place order</button></div>
+</form>
+<script>
+  // Show a running total. The server uses its own prices, not these.
+  const form = document.getElementById("order");
+  function updateTotal() {
+    let total = 0;
+    form.querySelectorAll("[data-price]").forEach(box => total += box.value * box.dataset.price);
+    document.getElementById("total").textContent = total.toLocaleString("en-US", {style: "currency", currency: "USD"});
+  }
+  form.addEventListener("input", updateTotal);
+  updateTotal();
+
+  // Hide rows that don't match the search. Quantities already typed are kept.
+  const search = document.getElementById("search"), category = document.getElementById("category");
+  function filterRows() {
+    form.querySelectorAll("[data-category]").forEach(row => {
+      const matchesText = row.textContent.toLowerCase().includes(search.value.trim().toLowerCase());
+      const matchesCategory = !category.value || row.dataset.category === category.value;
+      row.hidden = !(matchesText && matchesCategory);
+    });
+  }
+  search.addEventListener("input", filterRows);
+  category.addEventListener("change", filterRows);
+  // Pressing Enter in the search box should not place the order.
+  search.addEventListener("keydown", event => { if (event.key === "Enter") event.preventDefault(); });
+</script>
+{% endblock %}

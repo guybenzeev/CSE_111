@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('product_form') }}">Add a product</a></p>
+<div class="table"><table>
+  <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th class="num">Price</th></tr></thead>
+  <tbody>{% for p in rows %}
+  <tr><td>{{ p.sku }}</td><td><a href="{{ url_for('product_form', product_id=p.product_id) }}">{{ p.name }}</a></td><td>{{ p.category_name }}</td><td class="num">{{ p.unit_price|money }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

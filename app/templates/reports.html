@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "macros.html" as ui with context %}
+{% block title %}Sales rankings{% endblock %}
+{% block content %}
+<form class="filters">
+  {{ ui.category_filter(categories) }}{{ ui.warehouse_filter(warehouses) }}
+  <label>Top products per category <input class="qty" type="number" name="top_n" min="1" max="50" value="{{ request.args.get('top_n', 3) }}"></label>
+  <button>Run report</button>
+</form>
+<div class="table"><table>
+  <thead><tr><th>Category</th><th class="num">Rank</th><th>Product</th><th class="num">Units sold</th><th class="num">Revenue</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td>{{ r.category_name }}</td><td class="num">{{ r.sales_rank }}</td><td>{{ r.product_name }}</td><td class="num">{{ r.units_sold }}</td><td class="num">{{ r.revenue|money }}</td></tr>
+  {% else %}<tr><td colspan="5">No sales match.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "macros.html" as ui with context %}
+{% block title %}Low stock{% endblock %}
+{% block content %}
+<form class="filters">{{ ui.warehouse_filter(warehouses) }}<button>Filter</button></form>
+<div class="table"><table>
+  <thead><tr><th>Product</th><th>Warehouse</th><th class="num">On hand</th><th class="num">Reorder level</th><th class="num">On the way</th><th>Cheapest supplier</th><th>Order more</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td>{{ r.product_name }}</td><td>{{ r.city }}</td><td class="num">{{ r.quantity_on_hand }}</td><td class="num">{{ r.reorder_level }}</td><td class="num">{{ r.incoming_units }}</td>
+    <td>{% if r.supplier_name %}{{ r.supplier_name }}<small>{{ r.unit_cost|money }} each, {{ r.lead_time_days }} days</small>{% else %}None{% endif %}</td>
+    <td><form class="inline" method="post" action="{{ url_for('reorder') }}">
+      <input type="hidden" name="warehouse_id" value="{{ r.warehouse_id }}"><input type="hidden" name="product_id" value="{{ r.product_id }}">
+      <input class="qty" type="number" name="quantity" min="1" required value="{{ r.suggested_qty or '' }}" aria-label="Quantity of {{ r.product_name }} for {{ r.city }}"><button>Reorder</button>
+    </form></td></tr>
+  {% else %}<tr><td colspan="7">Nothing is low on stock.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

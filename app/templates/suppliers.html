@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<form class="filters" method="post">
+  <label>Name <input name="name" maxlength="100" required></label>
+  <label>Contact <input name="contact_name" maxlength="100"></label>
+  <label>Phone <input name="phone" maxlength="20"></label>
+  <label>Email <input type="email" name="email" maxlength="100"></label>
+  <button>Add supplier</button>
+</form>
+{# Each row is its own form: change the text, then click Save. #}
+<div class="table editable"><table>
+  <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th class="num">Products</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td><input form="row{{ r.supplier_id }}" name="name" maxlength="100" required value="{{ r.name or '' }}" aria-label="Name"></td>
+    <td><input form="row{{ r.supplier_id }}" name="contact_name" maxlength="100" value="{{ r.contact_name or '' }}" aria-label="Contact"></td>
+    <td><input form="row{{ r.supplier_id }}" name="phone" maxlength="20" value="{{ r.phone or '' }}" aria-label="Phone"></td>
+    <td><input form="row{{ r.supplier_id }}" type="email" name="email" maxlength="100" value="{{ r.email or '' }}" aria-label="Email"></td>
+    <td class="num">{{ r.product_count }}</td>
+    <td><form class="inline" id="row{{ r.supplier_id }}" method="post" action="{{ url_for('save_supplier', supplier_id=r.supplier_id) }}">
+      <button aria-label="Save {{ r.name }}">Save</button>
+      <button class="danger" formnovalidate formaction="{{ url_for('delete_supplier', supplier_id=r.supplier_id) }}" onclick="return confirm('Delete this supplier?')" aria-label="Delete {{ r.name }}">Delete</button>
+    </form></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

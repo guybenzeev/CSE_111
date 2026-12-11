@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% import "macros.html" as ui with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="tiles">
+  <a href="{{ url_for('orders', status='PENDING') }}"><strong>{{ totals.pending_orders }}</strong>Pending orders</a>
+  <a href="{{ url_for('low_stock') }}"><strong>{{ totals.low_stock }}</strong>Low-stock items</a>
+  <a href="{{ url_for('deliveries', status='SCHEDULED') }}"><strong>{{ totals.incoming }}</strong>Scheduled deliveries</a>
+  <a href="{{ url_for('reports') }}"><strong>{{ totals.sales|money }}</strong>Total sales</a>
+</div>
+<h2>Orders to ship</h2>
+{{ ui.order_table(pending) }}
+<h2>Warehouses</h2>
+<div class="table"><table>
+  <thead><tr><th>Warehouse</th><th>Manager</th><th class="num">Stock value</th><th class="num">Pending</th><th class="num">Shipped</th><th class="num">Delivered</th><th class="num">Cancelled</th></tr></thead>
+  <tbody>{% for w in summary %}
+  <tr><td>{{ w.city }}</td><td>{{ w.manager_name }}</td><td class="num">{{ w.stock_value|money }}</td><td class="num">{{ w.pending }}</td><td class="num">{{ w.shipped }}</td><td class="num">{{ w.delivered }}</td><td class="num">{{ w.cancelled }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

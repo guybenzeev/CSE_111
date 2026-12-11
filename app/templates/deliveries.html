@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% import "macros.html" as ui with context %}
+{% block title %}Deliveries{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('new_delivery') }}">Record a delivery</a></p>
+<form class="filters">{{ ui.status_filter(statuses) }}<button>Filter</button></form>
+<div class="table"><table>
+  <thead><tr><th>Delivery</th><th>Date</th><th>Supplier</th><th>Warehouse</th><th>Items</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for d in rows %}
+  <tr><td>#{{ d.delivery_id }}</td><td class="date">{{ d.delivery_date }}</td><td>{{ d.supplier_name }}</td><td>{{ d.city }}</td><td class="lines">{{ d['items'] }}</td><td>{{ ui.badge(d.status) }}</td>
+    <td>{% if d.status == 'SCHEDULED' %}<form method="post" action="{{ url_for('receive_delivery', delivery_id=d.delivery_id) }}"><button aria-label="Receive delivery {{ d.delivery_id }}">Receive</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7">No deliveries match.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

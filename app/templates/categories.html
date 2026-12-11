@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<form class="filters" method="post">
+  <label>Name <input name="name" maxlength="50" required></label>
+  <label>Description <input name="description"></label>
+  <button>Add category</button>
+</form>
+{# Each row is its own form: change the text, then click Save. #}
+<div class="table editable"><table>
+  <thead><tr><th>Name</th><th>Description</th><th class="num">Products</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td><input form="row{{ r.category_id }}" name="name" maxlength="50" required value="{{ r.name or '' }}" aria-label="Name"></td>
+    <td><input form="row{{ r.category_id }}" name="description" value="{{ r.description or '' }}" aria-label="Description"></td>
+    <td class="num">{{ r.product_count }}</td>
+    <td><form class="inline" id="row{{ r.category_id }}" method="post" action="{{ url_for('save_category', category_id=r.category_id) }}">
+      <button aria-label="Save {{ r.name }}">Save</button>
+      <button class="danger" formnovalidate formaction="{{ url_for('delete_category', category_id=r.category_id) }}" onclick="return confirm('Delete this category?')" aria-label="Delete {{ r.name }}">Delete</button>
+    </form></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

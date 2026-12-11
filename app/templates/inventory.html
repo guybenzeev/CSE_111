@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "macros.html" as ui with context %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<form class="filters">
+  <label>Product name or SKU <input type="search" name="text" value="{{ request.args.get('text', '') }}"></label>
+  {{ ui.warehouse_filter(warehouses) }}{{ ui.category_filter(categories) }}
+  <button>Search</button>
+</form>
+<div class="table"><table>
+  <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Warehouse</th><th class="num">Price</th><th class="num">On hand</th><th class="num">Reorder level</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td>{{ r.sku }}</td><td>{{ r.product_name }}</td><td>{{ r.category_name }}</td><td>{{ r.city }}</td><td class="num">{{ r.unit_price|money }}</td><td class="num">{% if r.quantity_on_hand < r.reorder_level %}<span class="badge low">Low</span> {% endif %}{{ r.quantity_on_hand }}</td><td class="num">{{ r.reorder_level }}</td></tr>
+  {% else %}<tr><td colspan="7">No products match.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}
